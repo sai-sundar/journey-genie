@@ -1,16 +1,382 @@
-# journey-genie
+# Journey Genie
 
-A comprehensive Python application that generates professional travel itineraries using Ollama, GPT-OSS, LLaVA, and Hugging Face models.
+**An AI-powered travel itinerary generator that transforms your travel notes and photos into professional PDF itineraries.**
+
+Journey Genie uses local AI models (Ollama with GPT-OSS and LLaVA) to generate cultural insights, historical context, and image captions, then compiles everything into beautifully formatted PDFs perfect for travel blogs or personal keepsakes.
+
+---
+
+## Table of Contents
+
+- [Features](#features)
+- [Quick Start](#quick-start)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Data Format](#data-format)
+- [Configuration](#configuration)
+- [PDF Output](#pdf-output)
+- [Advanced Topics](#advanced-topics)
+- [Troubleshooting](#troubleshooting)
+
+---
 
 ## Features
 
-- 🤖 **AI-Powered Content Generation**: Uses specified GPT-OSS model via Ollama
-- 📸 **Intelligent Photo Captions**: LLaVA model generates contextual captions
-- 📝 **Personal Notes Integration**: Compiles your JSONL notes into insider tips
-- 🏛️ **Cultural & Historical Insights**: AI generates engaging background content
-- 📄 **Professional PDFs**: Beautiful, styled PDFs ready for your travel blog
-- 🌐 **Web Interface**: Easy-to-use Flask web app
-- 📱 **Responsive Design**: Works on desktop and mobile
+- **AI-Powered Content Generation** - Uses Ollama models (GPT-OSS) to generate engaging travel content
+- **Intelligent Photo Captions** - LLaVA model creates contextual captions for your photos
+- **Personal Notes Integration** - Compiles your JSONL notes into structured itineraries
+- **Cultural & Historical Insights** - AI generates background information about destinations
+- **Professional PDFs** - Beautiful, styled PDFs ready for publishing
+- **Web Interface** - Easy-to-use Flask web app
+- **Batch Processing** - Handle multiple photos efficiently
+
+---
+
+## Quick Start
+
+### Prerequisites
+```bash
+# Install and setup Ollama
+curl -fsSL https://ollama.ai/install.sh | sh
+
+# Pull required models
+ollama pull llama3.2
+ollama pull llava
+```
+
+### Installation
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/journey-genie.git
+cd journey-genie
+
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Create required directories
+python -c "from config import Config; Config.ensure_directories()"
+```
+
+### Run the Web App
+```bash
+python app.py
+# Open http://localhost:5000 in your browser
+```
+
+**That's it!** Upload your notes and photos through the web interface, configure your preferences, and generate your PDF.
+
+---
+
+## Installation
+
+### System Requirements
+- Python 3.8 or higher
+- Ollama installed and running
+- 4GB+ RAM (8GB+ recommended for larger photo collections)
+
+### Step 1: Install Ollama
+
+Ollama provides the AI models for content generation:
+
+```bash
+# Install Ollama
+curl -fsSL https://ollama.ai/install.sh | sh
+
+# Pull the models you need
+ollama pull llama3.2  # Text generation (or use mistral, llama3.1, etc.)
+ollama pull llava     # Image captioning
+
+# Verify installation
+ollama list
+```
+
+### Step 2: Setup Python Environment
+
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/journey-genie.git
+cd journey-genie
+
+# Create and activate virtual environment
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+
+# Install Python dependencies
+pip install -r requirements.txt
+```
+
+### Step 3: Configure Directories
+
+```bash
+# Auto-create required directories
+python -c "from config import Config; Config.ensure_directories()"
+```
+
+This creates:
+- `data/` - For JSONL notes files
+- `photos/` - For travel photos organized by location
+- `output/` - For generated PDF itineraries
+
+---
+
+## Usage
+
+### Option 1: Web Interface (Recommended)
+
+The web interface provides the easiest way to generate itineraries:
+
+```bash
+python app.py
+```
+
+Then open `http://localhost:5000` and:
+1. **Upload** your JSONL notes file and photos (as individual files or ZIP)
+2. **Configure** destination name, trip duration, and content options
+3. **Generate** - AI processes your content (typically 2-5 minutes)
+4. **Download** your professionally formatted PDF
+
+### Option 2: Command Line
+
+For automation or scripting:
+
+```bash
+python travel_itinerary_generator.py
+```
+
+This will process files from the `data/` and `photos/` directories and save PDFs to `output/`.
+
+---
+
+## Data Format
+
+### JSONL Notes Format
+
+Create a `.jsonl` file where each line is a JSON object describing a place:
+
+```json
+{"place": "Oia Village", "notes": "Famous for sunset views and blue-domed churches. Best sunset spot is near the castle ruins.", "category": "village", "insider_tips": ["Arrive 45 minutes early for sunset", "Visit early morning to avoid crowds"]}
+{"place": "Red Beach", "notes": "Unique red volcanic sand beach. Accessible via short hike from parking area.", "category": "beach", "insider_tips": ["Bring water shoes - rocks can be sharp", "Go in morning for better photos"]}
+```
+
+**Required Fields:**
+- `place` - Name of the location
+- `notes` - Your description and observations
+
+**Optional Fields:**
+- `category` - Type (beach, museum, restaurant, village, etc.)
+- `coordinates` - [latitude, longitude]
+- `insider_tips` - Array of practical advice
+
+### Photo Organization
+
+Organize photos in subdirectories by location:
+
+```
+photos/
+├── Oia_Village/
+│   ├── sunset_view.jpg
+│   ├── blue_domes.jpg
+│   └── narrow_streets.jpg
+├── Red_Beach/
+│   ├── beach_panorama.jpg
+│   └── red_cliffs.jpg
+└── Ancient_Akrotiri/
+    ├── excavation.jpg
+    └── frescoes.jpg
+```
+
+**Tips:**
+- Use descriptive filenames
+- Match folder names to the `place` field in your JSONL
+- Supported formats: JPG, JPEG, PNG
+- Images are automatically optimized for PDF output
+
+---
+
+## Configuration
+
+### Environment Variables
+
+Create a `.env` file for configuration:
+
+```env
+OLLAMA_URL=http://localhost:11434
+TEXT_MODEL=llama3.2
+VISION_MODEL=llava
+FLASK_SECRET_KEY=your-secret-key-here
+```
+
+### Model Settings
+
+Edit `config.py` to customize AI behavior:
+
+```python
+class Config:
+    TEXT_MODEL = "llama3.2"      # Text generation model
+    VISION_MODEL = "llava"       # Image captioning model
+    TEMPERATURE = 0.7            # Creativity (0.0-1.0)
+    MAX_TOKENS = 2000            # Response length
+```
+
+**Model Options:**
+- For text: `llama3.2`, `llama3.1`, `mistral`, `mixtral`, etc.
+- For images: `llava`, `llava:13b`, `bakllava`
+
+Higher temperature = more creative; lower = more factual.
+
+---
+
+## PDF Output
+
+### Content Sections
+
+Generated PDFs include:
+
+1. **Title Page** - Destination name and overview
+2. **Cultural Insights** - Local customs, traditions, food culture
+3. **Historical Context** - Key events and architectural significance
+4. **Day-by-Day Itinerary** - Your notes organized by day with timing
+5. **Photo Galleries** - Optimized images with AI-generated captions
+6. **Insider Tips** - Your recommendations highlighted in boxes
+
+### Styling
+
+PDFs feature:
+- Clean, modern layout
+- Consistent typography
+- Color-coded sections
+- Optimized images
+- Print-ready formatting
+
+You can customize colors, fonts, and layout by editing the `create_styled_pdf()` method in `travel_itinerary_generator.py`.
+
+---
+
+## Advanced Topics
+
+### Custom AI Prompts
+
+Modify prompts in `travel_itinerary_generator.py` to change the writing style:
+
+```python
+system_prompt = """You are an expert travel writer specializing in sustainable tourism.
+Focus on authentic experiences and responsible travel practices."""
+
+cultural_prompt = f"""Generate cultural insights about {destination} focusing on:
+- Traditional crafts and local artisans
+- Food culture and culinary traditions
+- Social customs and etiquette
+- Seasonal festivals"""
+```
+
+### PDF Styling Customization
+
+Edit the PDF styles in the generator:
+
+```python
+# Custom color scheme
+title_color = colors.HexColor('#1E3A8A')  # Deep blue
+accent_color = colors.HexColor('#F59E0B')  # Amber
+```
+
+### Performance Optimization
+
+For large photo collections:
+
+```python
+# Adjust in config.py
+MAX_IMAGE_SIZE = (600, 400)  # Smaller images = faster processing
+BATCH_SIZE = 5               # Process 5 photos at a time
+```
+
+### Using Different Models
+
+Try different Ollama models for varied results:
+
+```bash
+# Alternative text models
+ollama pull mistral      # Fast and capable
+ollama pull mixtral      # More powerful
+ollama pull llama3.1     # Latest LLaMA
+
+# Alternative vision models
+ollama pull llava:13b    # More detailed captions
+ollama pull bakllava     # Alternative vision model
+```
+
+Update `config.py` to use them:
+
+```python
+TEXT_MODEL = "mistral"
+VISION_MODEL = "llava:13b"
+```
+
+---
+
+## Troubleshooting
+
+### Ollama Connection Failed
+
+```bash
+# Check if Ollama is running
+ollama list
+
+# Start Ollama service
+ollama serve
+
+# Test connection
+curl http://localhost:11434/api/tags
+```
+
+### Model Not Found
+
+```bash
+# Pull required models
+ollama pull llama3.2
+ollama pull llava
+
+# List installed models
+ollama list
+```
+
+### Memory Issues
+
+If processing fails with large photos:
+
+```python
+# Reduce image size in config.py
+MAX_IMAGE_SIZE = (400, 300)  # Smaller dimensions
+BATCH_SIZE = 3               # Fewer images at once
+```
+
+### Slow Generation
+
+```python
+# Optimize model settings in config.py
+TEMPERATURE = 0.5      # Lower = faster but less creative
+MAX_TOKENS = 1000      # Shorter responses
+```
+
+### PDF Generation Errors
+
+```bash
+# Ensure reportlab is properly installed
+pip install --upgrade reportlab pillow
+```
+
+### Enable Debug Logging
+
+```python
+# Add to your script
+import logging
+logging.basicConfig(level=logging.DEBUG)
+```
+
+---
 
 ## Tech Stack
 
@@ -20,325 +386,20 @@ A comprehensive Python application that generates professional travel itinerarie
 - **Web Framework**: Flask
 - **Image Processing**: Pillow (PIL)
 
-## Installation
-
-### 1. Prerequisites
-
-First, install and set up Ollama:
-
-```bash
-# Install Ollama
-curl -fsSL https://ollama.ai/install.sh | sh
-
-# Pull required models
-ollama pull llama3.2  # or your preferred GPT-OSS model
-ollama pull llava     # for image captioning
-
-# Verify installation
-ollama list
-```
-
-### 2. Python Environment
-
-```bash
-# Clone or download the project
-git clone <your-repo-url>
-cd travel-itinerary-generator
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-### 3. Directory Setup
-
-```bash
-# Create necessary directories
-python -c "from config import Config; Config.ensure_directories()"
-
-# Or run the utility script
-python utils.py
-```
-
-## Configuration
-
-### Environment Variables
-
-Create a `.env` file:
-
-```env
-OLLAMA_URL=http://localhost:11434
-TEXT_MODEL=llama3.2
-VISION_MODEL=llava
-FLASK_SECRET_KEY=your-secret-key-here
-```
-
-### Model Configuration
-
-Edit `config.py` to adjust model settings:
-
-```python
-class Config:
-    # Model settings
-    TEXT_MODEL = "llama3.2"  # Your GPT-OSS model
-    VISION_MODEL = "llava"   # For image captioning
-    TEMPERATURE = 0.7        # Creativity level
-    MAX_TOKENS = 2000        # Response length
-```
-
-## Usage
-
-### Option 1: Web Interface (Recommended)
-
-```bash
-# Start the Flask app
-python app.py
-
-# Open browser to http://localhost:5000
-```
-
-**Web Interface Steps:**
-1. **Upload Files**: Upload your JSONL notes and photos (individual files or ZIP)
-2. **Configure**: Set destination, duration, and content options
-3. **Generate**: AI processes your content (2-5 minutes)
-4. **Download**: Get your professionally styled PDF
-
-### Option 2: Command Line
-
-```bash
-# Run the generator directly
-python travel_itinerary_generator.py
-```
-
-## Data Format
-
-### JSONL Notes Format
-
-Each line in your JSONL file should be a JSON object:
-
-```json
-{
-  "place": "Oia Village",
-  "notes": "Famous for sunset views, blue-domed churches, and narrow cobblestone streets. Best sunset spot is near the castle ruins.",
-  "category": "village",
-  "coordinates": [36.4618, 25.3753],
-  "insider_tips": [
-    "Arrive 45 minutes early for sunset",
-    "Visit early morning to avoid crowds"
-  ]
-}
-```
-
-**Required Fields:**
-- `place`: Location name
-- `notes`: Your detailed notes about the place
-
-**Optional Fields:**
-- `category`: Type of place (beach, museum, restaurant, etc.)
-- `coordinates`: [latitude, longitude]
-- `insider_tips`: Array of practical tips
-
-### Photo Organization
-
-**Directory Structure:**
-```
-photos/
-├── Oia_Village/
-│   ├── sunset_01.jpg
-│   ├── blue_domes_02.jpg
-│   └── narrow_streets_03.jpg
-├── Red_Beach/
-│   ├── red_cliffs_01.jpg
-│   └── beach_view_02.jpg
-└── Ancient_Akrotiri/
-    ├── excavation_site_01.jpg
-    └── frescoes_02.jpg
-```
-
-**Naming Tips:**
-- Use descriptive filenames
-- Separate words with underscores
-- Include location in folder name
-- Supported: JPG, JPEG, PNG
-
-## Generated PDF Features
-
-### Content Sections
-
-1. **Title Page**: Destination and overview
-2. **Cultural Insights**: Local customs, traditions, food culture
-3. **Historical Context**: Key events and architectural significance
-4. **Day-by-Day Itinerary**: Detailed schedule with timing
-5. **Photo Integration**: Optimized images with AI-generated captions
-6. **Insider Tips**: Your personal recommendations highlighted
-
-### Design Elements
-
-- **Professional Styling**: Clean, modern PDF layout
-- **Color Scheme**: Consistent branding-ready design
-- **Typography**: Readable fonts optimized for print/digital
-- **Image Optimization**: Automatically resized and compressed
-- **Responsive Layout**: Works well at different zoom levels
-
-## Advanced Configuration
-
-### Custom AI Prompts
-
-Modify prompts in `travel_itinerary_generator.py`:
-
-```python
-# Custom system prompt for your writing style
-system_prompt = """You are an expert travel writer specializing in sustainable tourism.
-Focus on local culture, authentic experiences, and responsible travel.
-Write in an engaging, informative tone that appeals to conscious travelers."""
-
-# Customize content generation
-cultural_prompt = f"""
-Write engaging cultural insights about {destination} focusing on:
-- Traditional crafts and local artisans
-- Food culture and cooking methods
-- Social customs and etiquette
-- Seasonal festivals and celebrations
-Make it practical for travelers who want authentic experiences.
-"""
-```
-
-### PDF Styling Customization
-
-Edit styles in `create_styled_pdf()` method:
-
-```python
-# Custom color scheme
-title_color = colors.HexColor('#1E3A8A')  # Deep blue
-accent_color = colors.HexColor('#F59E0B')  # Amber
-text_color = colors.HexColor('#374151')   # Dark gray
-
-# Custom fonts (if installed)
-title_style.fontName = 'Helvetica-Bold'
-body_style.fontName = 'Times-Roman'
-```
-
-### Model Fine-tuning
-
-For specialized content, you can use different models:
-
-```python
-# Different models for different content types
-CULTURAL_MODEL = "mistral:7b-instruct"  # Better for cultural content
-HISTORICAL_MODEL = "llama3.1:8b"       # Better for historical facts
-PRACTICAL_MODEL = "codellama:7b"       # Better for structured info
-```
-
-## Performance Optimization
-
-### Batch Processing
-
-For large photo collections:
-
-```python
-# Process images in batches
-BATCH_SIZE = 5  # Adjust based on your system
-async def process_photos_batch(photos, batch_size=5):
-    for i in range(0, len(photos), batch_size):
-        batch = photos[i:i + batch_size]
-        # Process batch
-        await asyncio.sleep(1)  # Rate limiting
-```
-
-### Caching
-
-Enable caching for repeated generations:
-
-```python
-# Add to config.py
-ENABLE_CACHING = True
-CACHE_DIR = BASE_DIR / "cache"
-
-# Cache generated captions and content
-import hashlib
-def get_cache_key(image_path, context):
-    return hashlib.md5(f"{image_path}_{context}".encode()).hexdigest()
-```
-
-## Troubleshooting
-
-### Common Issues
-
-**1. Ollama Connection Failed**
-```bash
-# Check if Ollama is running
-ollama list
-
-# Start Ollama if needed
-ollama serve
-
-# Test connection
-curl http://localhost:11434/api/tags
-```
-
-**2. Model Not Found**
-```bash
-# Pull the required model
-ollama pull llama3.2
-ollama pull llava
-
-# List available models
-ollama list
-```
-
-**3. Memory Issues with Large Photos**
-```python
-# Reduce image processing size in config.py
-MAX_IMAGE_SIZE = (600, 400)  # Smaller size
-BATCH_SIZE = 3               # Smaller batches
-```
-
-**4. PDF Generation Fails**
-```bash
-# Install required system packages
-sudo apt-get install python3-dev
-pip install --upgrade reportlab
-```
-
-**5. Slow Generation**
-```python
-# Optimize model settings
-"options": {
-    "temperature": 0.5,     # Lower for faster generation
-    "num_predict": 1000,    # Limit response length
-    "num_ctx": 2048         # Reduce context window
-}
-```
-
-### Logging and Debugging
-
-Enable detailed logging:
-
-```python
-# Add to your script
-import logging
-logging.basicConfig(level=logging.DEBUG)
-
-# Check generation logs
-tail -f itinerary_generator.log
-```
+---
 
 ## Deployment
 
-### Local Server
+### Local Production Server
 
 ```bash
-# Production-ready server
 pip install gunicorn
 gunicorn -w 4 -b 0.0.0.0:5000 app:app
 ```
 
-### Docker Deployment
+### Docker
 
-Create `Dockerfile`:
+Create a `Dockerfile`:
 
 ```dockerfile
 FROM python:3.9-slim
@@ -356,127 +417,70 @@ CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "app:app"]
 Build and run:
 
 ```bash
-docker build -t travel-itinerary-generator .
-docker run -p 5000:5000 -v /path/to/ollama:/ollama travel-itinerary-generator
+docker build -t journey-genie .
+docker run -p 5000:5000 journey-genie
 ```
-## Extending the System
-
-### Adding New Content Types
-
-```python
-# Add restaurant recommendations
-async def generate_restaurant_recommendations(self, destination, notes):
-    restaurant_prompt = f"""
-    Based on these travel notes about {destination}, recommend authentic restaurants:
-    {notes}
-    
-    Focus on:
-    - Local specialties and traditional dishes
-    - Hidden gems locals love
-    - Price ranges and dining etiquette
-    - Reservation requirements
-    """
-    
-    return await self.ollama.generate_text(
-        self.text_model, restaurant_prompt, self.system_prompt
-    )
-```
-
-### Custom PDF Sections
-
-```python
-# Add custom sections to PDF
-def add_restaurant_section(self, story, restaurants):
-    story.append(Paragraph("Where to Eat", self.subtitle_style))
-    
-    for restaurant in restaurants:
-        story.append(Paragraph(f"📍 {restaurant['name']}", self.body_style))
-        story.append(Paragraph(restaurant['description'], self.body_style))
-        story.append(Spacer(1, 10))
-```
-
-## Support
-
-- 📖 **Documentation**: Check this README and inline code comments
-- 🐛 **Issues**: Report bugs via GitHub issues
-
-## Roadmap
-
-### Upcoming Features
-
-- [ ] **Multi-language Support**: Generate itineraries in different languages
-- [ ] **Template System**: Customizable PDF templates
-- [ ] **Map Integration**: Embed interactive maps in PDFs
-- [ ] **Social Sharing**: Direct sharing to social platforms
-- [ ] **Collaborative Editing**: Multiple contributors per itinerary
-- [ ] **Analytics**: Track popular destinations and content
-- [ ] **Mobile App**: Native iOS/Android app
-- [ ] **WordPress Plugin**: Direct integration with travel blogs
-
-### Version History
-
-- **v1.0.0**: Initial release with basic functionality
-- **v1.1.0**: Added web interface and batch processing
-- **v1.2.0**: Enhanced PDF styling and photo optimization
-- **v1.3.0**: Added cultural insights and historical context
-- **v2.0.0**: Complete rewrite with modular architecture
 
 ---
 
-## Quick Start Example
+## Contributing
 
-Here's a complete example to get you started:
+Contributions are welcome! Feel free to:
+- Report bugs via GitHub issues
+- Suggest new features
+- Submit pull requests
 
-### 1. Prepare Your Data
+---
 
-Create `sample_notes.jsonl`:
+## License
+
+See [LICENSE](LICENSE) file for details.
+
+---
+
+## Example Workflow
+
+Here's a complete example:
+
+### 1. Create Notes File
+
+Save as `data/paris_trip.jsonl`:
 ```json
-{"place": "Eiffel Tower", "notes": "Iconic iron lattice tower, best views from Trocadéro, avoid crowds by visiting early morning", "category": "landmark", "insider_tips": ["Book skip-the-line tickets", "Visit at sunset for golden hour photos"]}
-{"place": "Louvre Museum", "notes": "World's largest art museum, home to Mona Lisa, plan at least 3 hours", "category": "museum", "insider_tips": ["Enter through less crowded Carrousel entrance", "Buy tickets online to avoid queues"]}
-{"place": "Seine River Cruise", "notes": "Relaxing way to see Paris landmarks from water, evening cruises include dinner", "category": "activity", "insider_tips": ["Book sunset cruise for romantic atmosphere", "Sit on right side for better monument views"]}
+{"place": "Eiffel Tower", "notes": "Iconic iron lattice tower. Best views from Trocadéro. Avoid crowds by visiting early morning.", "category": "landmark", "insider_tips": ["Book skip-the-line tickets online", "Visit at sunset for golden hour"]}
+{"place": "Louvre Museum", "notes": "World's largest art museum, home to Mona Lisa. Plan at least 3 hours.", "category": "museum", "insider_tips": ["Enter through Carrousel entrance to avoid crowds", "Wednesday/Friday open until 9:45 PM"]}
 ```
 
-### 2. Organize Photos
+### 2. Add Photos
+
 ```
 photos/
 ├── Eiffel_Tower/
 │   ├── tower_day.jpg
 │   └── tower_sunset.jpg
-├── Louvre_Museum/
-│   ├── entrance.jpg
-│   └── mona_lisa_room.jpg
-└── Seine_River/
-    ├── cruise_boat.jpg
-    └── river_view.jpg
+└── Louvre_Museum/
+    ├── entrance.jpg
+    └── mona_lisa.jpg
 ```
 
-### 3. Run the Generator
+### 3. Generate
 
-**Web Interface:**
 ```bash
 python app.py
-# Open http://localhost:5000
-# Upload files and configure
+# Upload files via web interface at http://localhost:5000
 ```
 
-**Command Line:**
-```bash
-python travel_itinerary_generator.py
-```
+### 4. Get Your PDF
 
-### 4. Result
+Download a professional PDF with:
+- Beautiful title page
+- Cultural insights about Paris
+- Historical background
+- Your itinerary with enhanced descriptions
+- Photos with AI captions
+- Your insider tips highlighted
 
-You'll get a professional PDF with:
-- Beautiful title page for "Paris, France"
-- Cultural insights about Parisian lifestyle
-- Historical context about the city's development
-- Day-by-day itinerary with your notes enhanced by AI
-- Your photos with AI-generated captions
-- Insider tips prominently displayed
-- Professional formatting ready for your blog
-
-The entire process takes 2-5 minutes depending on the number of photos and your system performance.
+**Processing time**: 2-5 minutes depending on photo count.
 
 ---
 
-**Happy Travels! 🌍✈️**
+**Happy Travels! Safe journeys and amazing adventures await!**
