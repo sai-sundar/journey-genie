@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h2 class="text-center mb-4">Configure Your Itinerary</h2>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h6>Upload Summary</h6>
+                    <p><strong>Photos:</strong> {{ task_info.photos_count }} files</p>
+                    <p><strong>Status:</strong> {{ task_info.status|title }}</p>
+                </div>
+            </div>
+
+            <form id="configForm">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Basic Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Destination</label>
+                            <input type="text" name="destination" class="form-control" 
+                                   placeholder="e.g., Santorini, Greece" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Duration (days)</label>
+                            <input type="number" name="duration" class="form-control" 
+                                   min="1" max="30" value="3" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Travel Style</label>
+                            <select name="style" class="form-select">
+                                <option value="balanced">Balanced</option>
+                                <option value="adventurous">Adventurous</option>
+                                <option value="cultural">Cultural Focus</option>
+                                <option value="relaxed">Relaxed Pace</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Content Options</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check mb-2">
+                            <input type="checkbox" name="include_history" class="form-check-input" checked>
+                            <label class="form-check-label">Include Historical Context</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input type="checkbox" name="include_culture" class="form-check-input" checked>
+                            <label class="form-check-label">Include Cultural Insights</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input type="checkbox" name="include_tips" class="form-check-input" checked>
+                            <label class="form-check-label">Include Insider Tips</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-success btn-lg" id="generateBtn">
+                        <i class="fas fa-magic"></i> Generate Itinerary
+                    </button>
+                </div>
+            </form>
+
+            <!-- Enhanced status display -->
+            <div id="generationStatus" class="card mt-4" style="display: none;">
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="spinner-border text-primary" role="status" id="spinner">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <h5 class="mt-3" id="statusTitle">Generating Your Itinerary</h5>
+                    </div>
+                    
+                    <!-- Progress bar -->
+                    <div class="progress mb-3" style="height: 20px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                             id="progressBar" role="progressbar" style="width: 0%">
+                            <span id="progressText">0%</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Current step -->
+                    <p class="text-center mb-2" id="currentStep">Initializing...</p>
+                    <p class="text-center text-muted small" id="timeEstimate"></p>
+                    
+                    <!-- Steps completed -->
+                    <div class="row text-center mt-4" id="stepsDisplay">
+                        <div class="col-2">
+                            <i class="fas fa-upload step-icon" id="step1"></i>
+                            <small class="d-block">Upload</small>
+                        </div>
+                        <div class="col-2">
+                            <i class="fas fa-image step-icon" id="step2"></i>
+                            <small class="d-block">Captions</small>
+                        </div>
+                        <div class="col-2">
+                            <i class="fas fa-compress step-icon" id="step3"></i>
+                            <small class="d-block">Images</small>
+                        </div>
+                        <div class="col-2">
+                            <i class="fas fa-brain step-icon" id="step4"></i>
+                            <small class="d-block">Content</small>
+                        </div>
+                        <div class="col-2">
+                            <i class="fas fa-file-pdf step-icon" id="step5"></i>
+                            <small class="d-block">PDF</small>
+                        </div>
+                        <div class="col-2">
+                            <i class="fas fa-check-circle step-icon" id="step6"></i>
+                            <small class="d-block">Done</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results display -->
+            <div id="resultsDisplay" class="card mt-4" style="display: none;">
+                <div class="card-body text-center">
+                    <div class="alert alert-success">
+                        <h4><i class="fas fa-check-circle"></i> Generation Complete!</h4>
+                        <p>Your professional travel itinerary has been generated successfully.</p>
+                        <div id="previewInfo" class="mb-3"></div>
+                        <a href="/download/{{ task_id }}" class="btn btn-primary btn-lg me-3" id="downloadBtn">
+                            <i class="fas fa-download"></i> Download PDF
+                        </a>
+                        <button class="btn btn-outline-secondary" onclick="startNewItinerary()">
+                            <i class="fas fa-plus"></i> Create Another
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.step-icon {
+    font-size: 1.5em;
+    color: #ddd;
+    transition: all 0.3s ease;
+}
+.step-icon.completed {
+    color: #28a745;
+}
+.step-icon.active {
+    color: #007bff;
+    animation: pulse 1s infinite;
+}
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('configForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const statusDiv = document.getElementById('generationStatus');
+    const resultsDiv = document.getElementById('resultsDisplay');
+    
+    // Show status, hide form and results
+    statusDiv.style.display = 'block';
+    resultsDiv.style.display = 'none';
+    this.style.display = 'none';
+    
+    // Reset progress
+    updateProgress(0, 'Starting generation...');
+    
+    fetch('{{ url_for("start_generation", task_id=task_id) }}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'started') {
+            pollStatus('{{ task_id }}');
+        } else {
+            showError('Error starting generation: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        showError('Network error: ' + error.message);
+    });
+});
+
+function pollStatus(taskId) {
+    const poll = () => {
+        fetch(`/status/${taskId}`)
+        .then(response => response.json())
+        .then(data => {
+            console.log('Status update:', data);
+            
+            if (data.status === 'completed') {
+                showResults(data);
+            } else if (data.status === 'failed') {
+                showError('Generation failed: ' + data.error);
+            } else {
+                // Update progress display
+                updateProgress(
+                    data.progress_percent || 0, 
+                    data.current_step || 'Processing...',
+                    data.estimated_remaining || '',
+                    data.steps_completed || 0
+                );
+                
+                // Continue polling
+                setTimeout(poll, 2000);
+            }
+        })
+        .catch(error => {
+            console.error('Status check failed:', error);
+            setTimeout(poll, 5000); // Retry after longer delay
+        });
+    };
+    
+    poll();
+}
+
+function updateProgress(percent, step, timeEstimate = '', stepsCompleted = 0) {
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const currentStep = document.getElementById('currentStep');
+    const timeEstimateEl = document.getElementById('timeEstimate');
+    
+    progressBar.style.width = percent + '%';
+    progressText.textContent = Math.round(percent) + '%';
+    currentStep.textContent = step;
+    timeEstimateEl.textContent = timeEstimate ? `Estimated time remaining: ${timeEstimate}` : '';
+    
+    // Update step indicators
+    for (let i = 1; i <= 6; i++) {
+        const stepIcon = document.getElementById(`step${i}`);
+        stepIcon.classList.remove('completed', 'active');
+        
+        if (i <= stepsCompleted) {
+            stepIcon.classList.add('completed');
+        } else if (i === stepsCompleted + 1) {
+            stepIcon.classList.add('active');
+        }
+    }
+}
+
+function showResults(data) {
+    const statusDiv = document.getElementById('generationStatus');
+    const resultsDiv = document.getElementById('resultsDisplay');
+    const spinner = document.getElementById('spinner');
+    const previewInfo = document.getElementById('previewInfo');
+    
+    // Hide spinner and status
+    spinner.style.display = 'none';
+    statusDiv.style.display = 'none';
+    
+    // Show results
+    resultsDiv.style.display = 'block';
+    
+    // Show preview info if available
+    if (data.itinerary_preview) {
+        const preview = data.itinerary_preview;
+        previewInfo.innerHTML = `
+            <div class="row text-start">
+                <div class="col-md-6">
+                    <small><strong>Destination:</strong> ${preview.destination}</small><br>
+                    <small><strong>Duration:</strong> ${preview.duration}</small>
+                </div>
+                <div class="col-md-6">
+                    <small><strong>Days planned:</strong> ${preview.days_count}</small><br>
+                    <small><strong>Photos included:</strong> ${preview.photos_count}</small>
+                </div>
+            </div>
+            <hr>
+            <small class="text-muted">${preview.overview_preview}</small>
+        `;
+    }
+}
+
+function showError(message) {
+    const statusDiv = document.getElementById('generationStatus');
+    const spinner = document.getElementById('spinner');
+    
+    spinner.style.display = 'none';
+    statusDiv.innerHTML = `
+        <div class="card-body text-center">
+            <div class="alert alert-danger">
+                <h5>Generation Failed</h5>
+                <p>${message}</p>
+                <button class="btn btn-outline-danger" onclick="location.reload()">
+                    <i class="fas fa-redo"></i> Try Again
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+function startNewItinerary() {
+    window.location.href = '{{ url_for("index") }}';
+}
+</script>
+{% endblock %}

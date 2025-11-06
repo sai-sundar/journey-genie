@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h2 class="text-center mb-4">Upload Your Travel Data</h2>
+            
+            <form method="POST" enctype="multipart/form-data">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-file-alt"></i> Place Notes (JSONL Format)</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="upload-zone">
+                            <i class="fas fa-file-upload fa-2x text-muted mb-3"></i>
+                            <p>Drop your JSONL file here or click to browse</p>
+                            <input type="file" name="jsonl_file" accept=".jsonl,.json" required class="form-control">
+                        </div>
+                        <small class="text-muted">
+                            Each line should be a JSON object with: place, notes, category, insider_tips
+                        </small>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-images"></i> Photos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Individual Photos</label>
+                            <input type="file" name="photo_files" multiple accept="image/*" class="form-control">
+                        </div>
+                        <div class="text-center my-3">
+                            <span class="badge bg-secondary">OR</span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Photo Archive (ZIP)</label>
+                            <input type="file" name="photos_zip" accept=".zip" class="form-control">
+                        </div>
+                        <small class="text-muted">
+                            Organize photos in folders by location for best results
+                        </small>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-upload"></i> Upload Files
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

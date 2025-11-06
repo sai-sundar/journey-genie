@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">AI-Powered Travel Itinerary Generator</h1>
+        <p class="lead mb-4">Transform your travel notes and photos into beautiful, professional itineraries using advanced AI models</p>
+        <a href="{{ url_for('upload_files') }}" class="btn btn-light btn-lg">
+            <i class="fas fa-upload"></i> Start Creating
+        </a>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-4 text-center mb-4">
+            <i class="fas fa-file-alt fa-3x text-primary mb-3"></i>
+            <h4>Smart Content Generation</h4>
+            <p>Upload your travel notes in JSONL format and let AI create engaging descriptions with cultural insights and historical context.</p>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <i class="fas fa-camera fa-3x text-primary mb-3"></i>
+            <h4>Intelligent Photo Integration</h4>
+            <p>Automatically generate meaningful captions for your photos using LLaVA vision model and integrate them seamlessly into your itinerary.</p>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <i class="fas fa-file-pdf fa-3x text-primary mb-3"></i>
+            <h4>Beautiful PDF Output</h4>
+            <p>Generate professionally designed PDFs with your content, optimized photos, and insider tips ready for your travel blog.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

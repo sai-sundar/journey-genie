@@ -1,0 +1,9 @@
+aiohttp
+asyncio
+pillow
+reportlab
+requests
+pathlib
+dataclasses
+typing
+flask
